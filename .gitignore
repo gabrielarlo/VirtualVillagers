@@ -1,3 +1,4 @@
 kanban/
 .env
 run/
+.playwright-mcp/*

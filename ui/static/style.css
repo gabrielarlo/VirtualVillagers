@@ -35,8 +35,8 @@ header {
 
 h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-.clockbox { text-align: right; font-variant-numeric: tabular-nums; }
-#clock { font-weight: 600; display: block; }
+.clockbox { text-align: right; font-variant-numeric: tabular-nums; min-width: 0; }
+#clock { font-weight: 600; display: block; overflow-wrap: anywhere; }
 
 .status {
   display: inline-block;
@@ -51,13 +51,79 @@ h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
 .status.stale { background: #f0ddd3; color: var(--danger); }
 .status.paused { background: #f0e6d3; color: #8a6d3b; }
 
+/* day/night chip: day is the base look, .night overrides. Both pairs pass AA (11.3:1 / 15.0:1). */
+.daynight {
+  display: inline-block;
+  margin: 2px 0 0 4px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--ink);
+}
+.daynight.night { background: var(--ink); color: var(--card); }
+
+/* temperature chip: same shape as the day/night chip, hidden until a value exists */
+.temperature {
+  display: inline-block;
+  margin: 2px 0 0 4px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--ink);
+}
+.temperature:empty { display: none; }
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  padding: 12px;
-  max-width: 1100px;
-  margin: 0 auto;
+  gap: clamp(12px, 1.2vw, 16px);
+  padding: clamp(12px, 1.5vw, 24px);
+  width: 100%;
+}
+
+/* Two columns: the villager gets the full width, the rest pair up. */
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "sky sky"
+      "villager villager"
+      "world recipes"
+      "controls search"
+      "notes notes"
+      "events events";
+  }
+  #sky-card { grid-area: sky; }
+  #villager-card { grid-area: villager; }
+  #world-card { grid-area: world; }
+  #recipes-card { grid-area: recipes; }
+  #controls-card { grid-area: controls; }
+  #search-card { grid-area: search; }
+  #notes-card { grid-area: notes; }
+  #events-card { grid-area: events; }
+}
+
+/* Large screens: two columns. Left: villager then memory. Right: sky, controls,
+   world and recipes side by side, and the event log at the bottom. */
+@media (min-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "villager sky events"
+      "villager controls controls"
+      "memory world recipes"
+      "notes notes notes";
+  }
+  #sky-card { grid-area: sky; }
+  #villager-card { grid-area: villager; }
+  #world-card { grid-area: world; }
+  #recipes-card { grid-area: recipes; }
+  #controls-card { grid-area: controls; }
+  #search-card { grid-area: memory; }
+  #notes-card { grid-area: notes; }
+  #events-card { grid-area: events; }
 }
 
 .card {
@@ -84,6 +150,18 @@ h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
 
 .villager-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-bottom: 10px; }
 
+/* Most recent action, carried over from the event log. */
+.latest {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--leaf);
+  border-radius: 0 6px 6px 0;
+  background: var(--sand);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.latest .when { margin-right: 6px; }
+
 .chip {
   font-size: 11px;
   padding: 1px 6px;
@@ -91,6 +169,7 @@ h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
   background: var(--sand);
   color: var(--ink);
 }
+.chip.condition { background: transparent; border: 1px solid var(--muted); }
 
 .stat { display: grid; grid-template-columns: 64px 1fr 32px; gap: 8px; align-items: center; margin: 4px 0; }
 .stat-name { font-size: 12px; color: var(--muted); }
@@ -112,6 +191,36 @@ h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
 .resources li > span:first-child { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 .resources .bar { flex: 1 1 60px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.achievement { font-size: 13px; margin: 4px 0; }
+
+.recipes { list-style: none; margin: 0; padding: 0; }
+.recipes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+}
+.recipes li:last-child { border-bottom: 0; }
+.recipes li.section {
+  border-bottom: 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.recipes li.pending { border-left: 3px solid var(--clay); padding-left: 8px; }
+.recipe-name { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.recipe-need { flex: 1 1 100%; color: var(--muted); overflow-wrap: anywhere; }
+.recipe-actions { display: flex; gap: 6px; }
+.recipe-actions button { min-height: 44px; padding: 0 12px; font-size: 12px; }
+
+@media (max-width: 767px) {
+  .recipe-actions { width: 100%; }
+  .recipe-actions button { flex: 1; }
+}
 
 .events li, .notes li {
   display: flex;
@@ -123,6 +232,12 @@ h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
 }
 .events li:last-child, .notes li:last-child { border-bottom: 0; }
 .when { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The event log scrolls inside a capped height so a long day never stretches the page. */
+#events-card .events { max-height: 40vh; overflow-y: auto; }
+/* Note text takes the remaining width and wraps; the place chip keeps its size. */
+#notes-card .notes li { align-items: baseline; }
+#notes-card .notes li > span:last-child { flex: 1 1 auto; min-width: 0; }
+#notes-card .notes { max-height: 40vh; overflow-y: auto; }
 
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 button {
@@ -136,6 +251,45 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--muted); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.toasts {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--clay);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(44, 36, 26, 0.18);
+}
+.toast-text { flex: 1 1 160px; font-size: 13px; overflow-wrap: anywhere; }
+.toast-title { font-weight: 600; }
+.toast-detail { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.toast-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.toast-actions button { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.toast-close { background: transparent; border-color: transparent; color: var(--muted); font-weight: 400; }
+@media (max-width: 767px) {
+  .toast-actions { width: 100%; }
+  .toast-actions button { flex: 1; }
+}
+@media (min-width: 768px) {
+  .toasts { left: auto; width: 420px; }
+}
 button.warn { border-color: var(--clay); color: var(--clay); }
 button.danger { border-color: var(--danger); color: var(--danger); }
 .hint { min-height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
@@ -158,10 +312,12 @@ input:focus-visible, button:focus-visible {
 }
 
 .empty { color: var(--muted); font-size: 13px; margin: 0; }
+/* The sky fills whatever height the card gets (it stretches to match a tall villager card). */
+.sky-card { display: flex; flex-direction: column; }
+.sky-card #sky { flex: 1 1 auto; width: 100%; aspect-ratio: 16 / 9; min-height: 180px; overflow: hidden; border-radius: 8px; }
+.sky-card #sky canvas { display: block; width: 100%; height: 100%; }
 
 @media (min-width: 768px) {
-  .grid { grid-template-columns: 1fr 1fr; padding: 16px; gap: 16px; }
-  .wide { grid-column: 1 / -1; }
   header { padding: 16px 24px; }
   .controls { grid-template-columns: repeat(4, 1fr); }
 }

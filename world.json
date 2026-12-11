@@ -16,6 +16,13 @@
     "forest.wood": {"amount": 120, "cap": 120, "regrow_per_day": 10},
     "forest.wild_food": {"amount": 40, "cap": 40, "regrow_per_day": 8},
     "coast.fish": {"amount": 60, "cap": 60, "regrow_per_day": 6},
-    "village.crops": {"amount": 0, "cap": 20, "regrow_per_day": 0}
+    "village.crops": {"amount": 0, "cap": 20, "regrow_per_day": 0},
+    "forest.sticks": {"amount": 60, "cap": 60, "regrow_per_day": 6},
+    "beach.stones": {"amount": 50, "cap": 50, "regrow_per_day": 4},
+    "beach.shells": {"amount": 40, "cap": 40, "regrow_per_day": 3},
+    "forest.fiber": {"amount": 40, "cap": 40, "regrow_per_day": 4},
+    "beach.clay": {"amount": 30, "cap": 30, "regrow_per_day": 3},
+    "coast.driftwood": {"amount": 25, "cap": 25, "regrow_per_day": 2},
+    "village.reeds": {"amount": 25, "cap": 25, "regrow_per_day": 3}
   }
 }

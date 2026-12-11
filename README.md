@@ -27,7 +27,7 @@ Outputs in `run/`:
 
 - `events.jsonl`: append-only log of every action, rotates to `events.jsonl.1` at `log_max_bytes` (default 10 MB, tunable in the config)
 - `state.json`: snapshot, batched every `snapshot_every` actions (default 3) and forced on death, reload and shutdown
-- `notes.txt`: notes the Villager writes when a skill levels up
+- `notes.txt`: notes the Villager writes when a skill levels up or an achievement unlocks, each tagged with the place it was left (`[day N HH:MM · place] text`)
 
 ## Footprint
 
@@ -148,7 +148,7 @@ python3 -m unittest -v
 - Actions with durations: drink, eat, sleep, nap, rest, chop, gather, hunt, fish, farm, craft axe, build boat
 - Seeded world with regrowing resources, tunable through `world.json` and hot-reloaded while running
 - Skills with XP and diminishing returns, max level 100, arranged as a tree: the five base skills are roots and higher skills unlock from them (`engineering` needs `building` level 2), so the set can grow as the village becomes a city
-- Notes written on level up, read at spawn
+- Notes written on level up and achievements, read only where they were left: a zone note in that zone, a boat note at the coast with the boat, a shelter note in the village with a shelter
 - Compacted memory: last 20 highlights in `state.json`
 - Death when health reaches zero
 

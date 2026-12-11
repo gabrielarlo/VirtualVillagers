@@ -9,17 +9,21 @@
 <body>
   <header>
     <div>
-      <h1>VirtualVillagers</h1>
+      <h1>VirtualVillagers <span id="daynight" class="daynight">day</span></h1>
       <p class="sub">tropical island village</p>
     </div>
     <div class="clockbox">
-      <span id="clock">day 1 06:00</span>
-      <span id="daynight" class="daynight">day</span>
+      <span id="clock">year 1 · July · day 1 06:00</span>
+      <span id="temperature" class="temperature"></span>
       <span id="status" class="status">waiting</span>
     </div>
   </header>
 
   <main class="grid">
+    <section class="card wide sky-card" id="sky-card">
+      <h2>Sky</h2>
+      <div id="sky"></div>
+    </section>
     <section class="card" id="villager-card">
       <h2>Villager</h2>
       <p class="empty">no state yet</p>
@@ -28,6 +32,11 @@
     <section class="card" id="world-card">
       <h2>World</h2>
       <ul class="resources" id="resources"></ul>
+    </section>
+
+    <section class="card" id="recipes-card">
+      <h2>Recipes &amp; materials</h2>
+      <ul class="recipes" id="recipes"></ul>
     </section>
 
     <section class="card" id="controls-card">
@@ -50,12 +59,21 @@
       <ul class="notes" id="search-results"></ul>
     </section>
 
+    <section class="card" id="notes-card">
+      <h2>Notes left in the world</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+
     <section class="card wide" id="events-card">
       <h2>Events</h2>
       <ul class="events" id="events"></ul>
     </section>
   </main>
 
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- sky rendered above -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
