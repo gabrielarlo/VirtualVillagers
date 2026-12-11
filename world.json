@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "day_start_hour": 6,
+  "day_end_hour": 18,
+  "weight_kg": [60, 80],
+  "walk_minutes": {
+    "village-forest": 20,
+    "village-beach": 10,
+    "beach-coast": 10,
+    "beach-forest": 15,
+    "village-coast": 30,
+    "forest-coast": 40
+  },
+  "memory": {"month_days": 30, "retention_days": 90},
+  "resources": {
+    "forest.wood": {"amount": 120, "cap": 120, "regrow_per_day": 10},
+    "forest.wild_food": {"amount": 40, "cap": 40, "regrow_per_day": 8},
+    "coast.fish": {"amount": 60, "cap": 60, "regrow_per_day": 6},
+    "village.crops": {"amount": 0, "cap": 20, "regrow_per_day": 0}
+  }
+}

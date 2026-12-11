@@ -1,0 +1,2 @@
+[day 1 09:50] Bram reached building level 1.
+[day 1 16:20] Bram reached fishing level 1.

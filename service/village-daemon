@@ -1,0 +1,6 @@
+#!/bin/sh
+# Launchd wrapper: the runtime lives on local disk because launchd cannot
+# exec or write under /Volumes/PANDORA (macOS volume permission).
+exec /opt/homebrew/bin/python3 -u /Volumes/PANDORA/PROJECTS/VirtualVillagers/villager.py \
+  --out "$HOME/Library/Application Support/VirtualVillagers/run" \
+  --config /Volumes/PANDORA/PROJECTS/VirtualVillagers/world.json

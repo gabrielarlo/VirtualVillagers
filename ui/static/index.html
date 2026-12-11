@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VirtualVillagers</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>VirtualVillagers</h1>
+      <p class="sub">tropical island village</p>
+    </div>
+    <div class="clockbox">
+      <span id="clock">day 1 06:00</span>
+      <span id="daynight" class="daynight">day</span>
+      <span id="status" class="status">waiting</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card" id="villager-card">
+      <h2>Villager</h2>
+      <p class="empty">no state yet</p>
+    </section>
+
+    <section class="card" id="world-card">
+      <h2>World</h2>
+      <ul class="resources" id="resources"></ul>
+    </section>
+
+    <section class="card" id="controls-card">
+      <h2>Controls</h2>
+      <div class="controls">
+        <button data-command="pause">Pause</button>
+        <button data-command="resume">Resume</button>
+        <button data-command="reset" class="warn">Reset</button>
+        <button data-command="stop" class="danger">Stop</button>
+      </div>
+      <p class="hint" id="control-hint"></p>
+    </section>
+
+    <section class="card" id="search-card">
+      <h2>Memory search</h2>
+      <form id="search-form">
+        <input id="search-input" type="search" placeholder="for example: fish or boat" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <ul class="notes" id="search-results"></ul>
+    </section>
+
+    <section class="card wide" id="events-card">
+      <h2>Events</h2>
+      <ul class="events" id="events"></ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

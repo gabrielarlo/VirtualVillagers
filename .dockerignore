@@ -1,0 +1,6 @@
+.git
+run
+__pycache__
+*.pyc
+.env
+service

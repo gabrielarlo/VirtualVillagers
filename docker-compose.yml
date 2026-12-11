@@ -1,0 +1,13 @@
+services:
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    ports:
+      - "8090:8000"
+    volumes:
+      - "${VV_RUNTIME}:/data"
+    environment:
+      VV_RUNTIME_DIR: /data
+    user: "${HOST_UID:-501}:${HOST_GID:-20}"
+    restart: unless-stopped
