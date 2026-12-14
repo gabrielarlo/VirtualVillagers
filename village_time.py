@@ -4,7 +4,7 @@ MONTHS = ("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December")
 DAYS_PER_MONTH = 30
 MONTHS_PER_YEAR = len(MONTHS)
-START_MONTH = 7  # 1-based: day 1 is July, summer on the island
+START_MONTH = 1  # 1-based: day 1 is January, the first month of the year
 
 
 def month_index(day: int | None) -> int:
@@ -15,6 +15,11 @@ def month_index(day: int | None) -> int:
 def month_of(day: int) -> int:
     """1-based calendar month for a village day."""
     return month_index(day) + 1
+
+
+def day_of_month(day: int | None) -> int:
+    """1-based day within the month for a village day."""
+    return (max(1, int(day or 1)) - 1) % DAYS_PER_MONTH + 1
 
 
 def calendar(day: int | None) -> tuple[str, int]:

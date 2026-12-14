@@ -2,3 +2,6 @@ kanban/
 .env
 run/
 .playwright-mcp/*
+/*.png
+/*.jpg
+/*.jpeg

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+<script>try{var p=localStorage.getItem("vv-phase");if(p)document.documentElement.dataset.phase=p;}catch(e){}</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Map - VirtualVillagers</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>World Map <span class="chip version">v{{VERSION}}</span></h1>
+      <p class="sub">100 x 100 seed, 1 cell = 1 x 1 m</p>
+    </div>
+    <div class="header-actions">
+      <a class="back-link" href="/" aria-label="Back to dashboard">Back to dashboard</a>
+    </div>
+  </header>
+
+  <main class="world-map">
+    <aside class="tool-sidebar" aria-label="Tool sidebar">
+      <div class="map-toolbar" role="toolbar" aria-label="World map tools">
+        <div class="map-toolbar-group" role="group" aria-label="Mode">
+          <h3 class="tool-group-title">Mode</h3>
+          <button type="button" id="mode-toggle" aria-pressed="false">Preview</button>
+        </div>
+        <details class="map-toolbar-group" id="palette" aria-label="Terrain palette" hidden>
+          <summary class="tool-group-title">Terrain</summary>
+          <div class="tool-grid"></div>
+        </details>
+        <details class="map-toolbar-group" id="zone-palette" aria-label="Zone palette" hidden>
+          <summary class="tool-group-title">Zones</summary>
+          <div class="tool-grid"></div>
+        </details>
+        <details class="map-toolbar-group" id="water-type" aria-label="Water type" hidden>
+          <summary class="tool-group-title">Water</summary>
+          <div class="tool-grid" role="group" aria-label="Water type">
+            <button type="button" data-water="fresh" aria-pressed="true">Fresh</button>
+            <button type="button" data-water="river" aria-pressed="false">River</button>
+            <button type="button" data-water="sea" aria-pressed="false">Sea</button>
+          </div>
+        </details>
+        <details class="map-toolbar-group" id="asset-palette" aria-label="Assets palette" hidden>
+          <summary class="tool-group-title">Assets</summary>
+          <div class="tool-grid"></div>
+        </details>
+        <p class="hint map-status" id="map-status" aria-live="polite"></p>
+      </div>
+    </aside>
+
+    <div class="map-stage">
+      <div id="world-viewport" class="world-viewport" tabindex="0" role="application"
+           aria-label="World map viewport. Arrow keys pan, plus and minus zoom.">
+        <canvas id="terrain-canvas"></canvas>
+        <canvas id="zone-canvas"></canvas>
+        <canvas id="trail-canvas"></canvas>
+        <div id="map-shade" class="map-shade" aria-hidden="true"></div>
+        <div id="hover-cell" class="hover-cell" hidden></div>
+        <div id="object-label" class="object-label" role="status" aria-live="polite" hidden></div>
+        <div id="villager-layer"></div>
+        <svg id="measure-layer" class="measure-layer" aria-hidden="true" hidden><line id="measure-line" class="measure-line" hidden/></svg>
+        <div id="measure-marker-a" class="measure-marker" aria-hidden="true" hidden>A</div>
+        <div id="measure-marker-b" class="measure-marker" aria-hidden="true" hidden>B</div>
+        <div id="measure-panel" class="measure-panel" role="region" aria-label="Distance calculator" hidden>
+          <div class="measure-head">
+            <strong>Distance</strong>
+            <button type="button" id="measure-close" class="icon-button" aria-label="Close distance calculator" title="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <p id="measure-points" class="measure-points">Click point A on the map.</p>
+          <div id="measure-result" class="measure-result" aria-live="polite">
+            <p class="measure-row"><span>Distance</span><strong id="measure-distance">-</strong></p>
+            <p class="measure-row"><span>Travel</span><strong id="measure-travel">-</strong></p>
+          </div>
+          <button type="button" id="measure-clear" class="measure-clear">Clear</button>
+        </div>
+        <button type="button" id="totem-marker" class="totem-marker" title="Village totem" aria-label="Village totem" aria-haspopup="dialog"><span class="totem-hit" aria-hidden="true"></span></button>
+        <div id="follow-panel" class="follow-panel" role="region" aria-label="Followed villager stats" hidden>
+          <div class="follow-panel-head"><strong id="follow-name"></strong><span id="follow-index" class="follow-index"></span><span class="follow-head-actions"><button type="button" id="follow-next" class="icon-button" aria-label="Follow next villager" title="Follow next villager">&#8250;</button><button type="button" id="follow-close" class="icon-button" aria-label="Stop following villager" title="Stop following">x</button></span></div>
+          <p id="follow-place"></p>
+          <div id="follow-stats" class="follow-stats" aria-live="polite"></div>
+        </div>
+        <details class="world-info" id="world-info" open>
+          <summary class="world-info-title">World</summary>
+          <div class="world-info-body">
+            <p class="world-when"><strong id="world-day">-</strong> <span id="world-clock"></span></p>
+            <div id="world-conditions" class="world-conditions" aria-label="Conditions"></div>
+            <p id="world-population" class="world-population"></p>
+            <button type="button" class="world-events-toggle" id="world-events-toggle" aria-expanded="true" aria-controls="world-events">
+              <span>Latest events</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <ol id="world-events" class="world-events"></ol>
+          </div>
+        </details>
+        <div class="map-draft-actions" role="group" aria-label="Map actions">
+          <button type="button" class="icon-button" id="save-draft" aria-label="Save draft" title="Save draft"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h8l2 2v10H3zM5 2v4h6V2M5 14v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="icon-button" id="discard-draft" aria-label="Discard draft" title="Discard draft"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M6 4V2h4v2M4 4l1 10h6l1-10M6.5 7v4M9.5 7v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="action-sep" aria-hidden="true"></span>
+          <button type="button" class="icon-button" id="zones-toggle" aria-pressed="true" aria-label="Zones overlay" title="Zones overlay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6-3 6 3-6 3zM2 8l6 3 6-3M2 11l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="icon-button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="icon-button" id="zoom-out" aria-label="Zoom out" title="Zoom out">-</button>
+          <button type="button" class="icon-button" id="reset-view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-button" id="follow-toggle" aria-pressed="false" aria-label="Follow villager" title="Follow villager"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 14c0-3 2.2-5 5-5s5 2 5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-button" id="coords-toggle" aria-pressed="false" aria-label="Villager coordinates" title="Villager coordinates"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4M2 2v4M14 2h-4M14 2v4M2 14h4M2 14v-4M14 14h-4M14 14v-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></svg></button>
+          <button type="button" class="icon-button" id="measure-toggle" aria-pressed="false" aria-label="Measure distance" title="Measure distance"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 10l8-8 4 4-8 8zM5 7l1.5 1.5M7 5l1.5 1.5M9 3l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="map-brush-actions">
+          <details id="brush-size" class="map-brush-group" aria-label="Brush size" hidden>
+            <summary class="tool-group-title">Brush</summary>
+            <div class="tool-grid">
+              <button type="button" data-brush="1" aria-pressed="true">1x1</button>
+              <button type="button" data-brush="2" aria-pressed="false">2x2</button>
+              <button type="button" data-brush="10" aria-pressed="false">10x10</button>
+            </div>
+          </details>
+        </div>
+        <div class="map-hint-wrap">
+          <button type="button" class="icon-button map-hint-btn" aria-label="Map help" aria-describedby="map-hint">!</button>
+          <p class="hint map-hint-popup" id="map-hint" role="note">Preview: click a villager to follow it, drag to pan, scroll or pinch to zoom. Edit: paint terrain, or zones that generate trees and resources on some cells randomly (forest grows trees with wild food on some cells; mining hides mineral on some cells). Erasing a zone does not remove its trees or resources: paint terrain over them to clear them. Place a well (2x2) near a place cell so villagers can drink and fill there; erase zones or assets to remove them.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="confirm-modal" class="modal confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-head">
+      <h2 id="confirm-title">Confirm</h2>
+      <button type="button" class="icon-button modal-close" data-confirm-cancel aria-label="Cancel" title="Cancel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="confirm-message" id="confirm-message"></p>
+    <div class="confirm-actions">
+      <button type="button" data-confirm-cancel>Cancel</button>
+      <button type="button" data-confirm-ok id="confirm-ok">Confirm</button>
+    </div>
+  </dialog>
+
+  <dialog id="totem-popup" class="modal totem-popup" aria-labelledby="totem-title">
+    <div class="modal-head">
+      <h2 id="totem-title">Village totem</h2>
+      <button type="button" class="icon-button modal-close" id="totem-close" aria-label="Close" title="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="totem-message" id="totem-message"></p>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/static/toast.js"></script>
+  <script src="/static/relative-time.js"></script>
+  <script src="/static/replay-store.js"></script>
+  <script src="/static/map-cache.js"></script>
+  <script src="/static/villager.js"></script>
+  <script src="/static/map.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-phase="day">
+<script>try{var p=localStorage.getItem("vv-phase");if(p)document.documentElement.dataset.phase=p;}catch(e){}</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,13 +10,21 @@
 <body>
   <header>
     <div>
-      <h1>VirtualVillagers <span id="daynight" class="daynight">day</span></h1>
+      <h1>VirtualVillagers <span class="chip version">v{{VERSION}}</span> <span id="daynight" class="daynight">day</span></h1>
       <p class="sub">tropical island village</p>
     </div>
-    <div class="clockbox">
-      <span id="clock">year 1 · July · day 1 06:00</span>
-      <span id="temperature" class="temperature"></span>
-      <span id="status" class="status">waiting</span>
+    <div class="header-actions">
+      <button type="button" class="icon-button" data-search-open aria-label="Search memory" title="Search memory">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <a class="icon-button map-button" href="/map" aria-label="Open world map" title="Open world map">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 1 4.5 4.5c0 3-4.5 8.5-4.5 8.5S3.5 9 3.5 6A4.5 4.5 0 0 1 8 1.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg>
+      </a>
+      <div class="clockbox">
+        <span id="clock">year 1 · month 1 · day 1 06:00</span>
+        <span id="temperature" class="temperature"></span>
+        <span id="status" class="status">waiting</span>
+      </div>
     </div>
   </header>
 
@@ -42,27 +51,52 @@
     <section class="card" id="controls-card">
       <h2>Controls</h2>
       <div class="controls">
-        <button data-command="pause">Pause</button>
-        <button data-command="resume">Resume</button>
+        <button type="button" id="run-toggle" aria-pressed="false">Pause</button>
+      </div>
+      <div class="controls settings-controls">
+        <button type="button" id="spawn-monthly" class="switch" role="switch" aria-checked="false" data-command="spawn_monthly:on">
+          <span class="switch-text">Monthly spawn</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+        <button type="button" id="auto-approve" class="switch" role="switch" aria-checked="false" data-command="auto_approve:on">
+          <span class="switch-text">Auto approve</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+        <div class="speed" role="group" aria-label="Village speed">
+          <span class="speed-label">Speed</span>
+          <button type="button" data-speed="1" aria-pressed="true">1&times;</button>
+          <button type="button" data-speed="2" aria-pressed="false">2&times;</button>
+          <button type="button" data-speed="3" aria-pressed="false">3&times;</button>
+        </div>
+      </div>
+      <div class="controls danger-controls" role="group" aria-label="Danger actions">
         <button data-command="reset" class="warn">Reset</button>
         <button data-command="stop" class="danger">Stop</button>
       </div>
+      <h3>Models</h3>
+      <div class="controls models">
+        <label class="model-field">Decision
+          <select id="decision-model"></select>
+        </label>
+        <label class="model-field">Generative
+          <select id="generative-model"></select>
+        </label>
+      </div>
+      <p class="hint" id="models-hint"></p>
       <p class="hint" id="control-hint"></p>
     </section>
 
-    <section class="card" id="search-card">
-      <h2>Memory search</h2>
-      <form id="search-form">
-        <input id="search-input" type="search" placeholder="for example: fish or boat" autocomplete="off">
-        <button type="submit">Search</button>
-      </form>
-      <ul class="notes" id="search-results"></ul>
-    </section>
+    <div class="pair" id="gatherings-notes">
+      <section class="card" id="gatherings-card">
+        <h2>Gatherings</h2>
+        <ul class="recipes" id="gatherings"></ul>
+      </section>
 
-    <section class="card" id="notes-card">
-      <h2>Notes left in the world</h2>
-      <ul class="notes" id="notes"></ul>
-    </section>
+      <section class="card" id="notes-card">
+        <h2>Notes left in the world</h2>
+        <ul class="notes" id="notes"></ul>
+      </section>
+    </div>
 
     <section class="card wide" id="events-card">
       <h2>Events</h2>
@@ -70,10 +104,58 @@
     </section>
   </main>
 
+  <dialog id="inventory-modal" class="modal" aria-labelledby="inventory-title">
+    <div class="modal-head">
+      <h2 id="inventory-title">Inventory</h2>
+      <button type="button" class="icon-button modal-close" data-inventory-close aria-label="Close inventory" title="Close inventory">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="inventory-grid" id="inventory-grid"></div>
+  </dialog>
+
+  <dialog id="search-modal" class="modal search-modal" aria-labelledby="search-title">
+    <div class="modal-head">
+      <h2 id="search-title">Search memory</h2>
+      <button type="button" class="icon-button modal-close" data-search-close aria-label="Close search" title="Close search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="search-form">
+      <input id="search-input" type="search" placeholder="search memory, for example: fish or boat" autocomplete="off">
+      <button type="submit" class="icon-button" aria-label="Search memory" title="Search memory">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <ul class="notes" id="search-results"></ul>
+  </dialog>
+
+  <dialog id="confirm-modal" class="modal confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-head">
+      <h2 id="confirm-title">Confirm</h2>
+      <button type="button" class="icon-button modal-close" data-confirm-cancel aria-label="Cancel" title="Cancel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="confirm-message" id="confirm-message"></p>
+    <div class="confirm-actions">
+      <button type="button" class="icon-button" data-confirm-cancel aria-label="Cancel" title="Cancel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icon-button" data-confirm-ok id="confirm-ok" aria-label="Confirm" title="Confirm">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </dialog>
+
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <!-- sky rendered above -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="/static/replay-store.js"></script>
+  <script src="/static/toast.js"></script>
+  <script src="/static/relative-time.js"></script>
+  <script src="/static/villager.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

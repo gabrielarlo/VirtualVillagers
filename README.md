@@ -128,10 +128,8 @@ docker compose exec ui python -m unittest test_app   # UI tests
 
 Open `http://localhost:8090` (house style would be `http://ui.virtualvillagers.orb.local:8000`,
 but on this machine that name currently resolves to a stale address and does not answer).
-The UI mounts the daemon runtime directory at `/data`: it shows the Villager, world
-resources, the event feed and a memory search, and sends pause / resume / reset / stop.
-Skills are listed only once they reach a level, so a fresh Villager starts with an
-empty skills list.
+The UI mounts the daemon runtime directory at `/data`: it shows the Villager card (skills, inventory, highlights, achievements, conditions and the specific `zone · place`), the sky following clock and weather, the village calendar, the day's event feed, world resources, notes, recipes/proposals and a memory search, and sends pause / resume / reset / stop plus recipe approve/reject.
+Skills are listed only once they reach a level, so a fresh Villager starts with an empty skills list.
 
 ## Test
 
@@ -144,11 +142,17 @@ python3 -m unittest -v
 - Virtual time in minutes, day and night, 1 virtual hour = 1 real minute by design
 - Long running with resume: state, resources and RNG are saved and reloaded after any interruption
 - One Villager with health, energy, hunger, thirst, age, weight and strength
-- Zones: village, forest, beach, coast, with walking time and zone-specific actions
-- Actions with durations: drink, eat, sleep, nap, rest, chop, gather, hunt, fish, farm, craft axe, build boat
+- Zones: village, forest, beach, coast, each with specific sub-places (village square/shelter, forest clearing/trail, beach sand/waterline, coast shore/sea), with walking time and zone-specific actions
+- Actions with durations: drink, fill, boil, eat, sleep, nap, rest, chop, gather, collect, hunt, fish, farm, craft axe, build boat, build shelter, craft, experiment, explore, move (`go:<zone>` / `go:<place>`)
+- Weather (rain, fog, clear per 3-hour block, wetter in the rainy season) and a live temperature, driving wetness, walking speed and thirst
+- Villager conditions (sick, cold, wet, dry, dehydrated) from wetness, temperature, sickness and thirst, shown as chips and affecting energy and walking
+- Water sources per place (well, rain barrel, stream, sea), carried water, and the consequences of drinking untreated or salt water
+- Fire (warmth and drying, cooking), shelters (tent, cabin, cottage) with a sleep bonus only inside, and place-bound resources
+- Recipes and materials: discover new ingredients by exploring, approve them from the dashboard, then craft or cook them
+- Actions and skills are learned too: the brain only uses approved actions, and a child skill gains XP only after approval; both are discovered by exploring or experimenting and approved from the dashboard
 - Seeded world with regrowing resources, tunable through `world.json` and hot-reloaded while running
-- Skills with XP and diminishing returns, max level 100, arranged as a tree: the five base skills are roots and higher skills unlock from them (`engineering` needs `building` level 2), so the set can grow as the village becomes a city
-- Notes written on level up and achievements, read only where they were left: a zone note in that zone, a boat note at the coast with the boat, a shelter note in the village with a shelter
+- Skills with XP and diminishing returns, max level 100, arranged as a tree: base skills are roots and higher skills unlock from them (`engineering` needs `building` level 2, `cooking` needs `firemaking` level 1), so the set can grow as the village becomes a city
+- Notes written on level up and achievements, read only where they were left: at the specific place they record, or anywhere in the zone for older zone-tagged notes
 - Compacted memory: last 20 highlights in `state.json`
 - Death when health reaches zero
 
@@ -156,4 +160,4 @@ python3 -m unittest -v
 
 - LLM brain (Granite or Ollama adapter), this is the next step
 - Reproduction, babies, teaching, second Villager
-- Notes as a full inheritance channel, workbench, cart, tool durability, weather, temperature zones
+- Notes as a full inheritance channel, workbench, cart
